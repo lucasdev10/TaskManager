@@ -71,7 +71,7 @@ import { RouterLink } from '@angular/router';
       </main>
 
       <footer class="home-footer">
-        <p>&copy; 2024 Task Manager - Projeto Educacional Angular Avançado</p>
+        <p>&copy; 2026 Task Manager - Projeto Educacional Angular Avançado</p>
       </footer>
     </div>
   `,
