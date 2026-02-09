@@ -1,0 +1,381 @@
+/**
+ * Button Component Styles - Design System Implementation
+ *
+ * Conceitos aplicados:
+ * - Design Tokens: Uso consistente de tokens
+ * - CSS Custom Properties: Variáveis CSS para theming
+ * - BEM Methodology: Nomenclatura consistente
+ * - Responsive Design: Adaptação a diferentes telas
+ * - Accessibility: Estilos para acessibilidade
+ * - Animations: Transições suaves
+ */
+
+@import '../../../design-tokens/tokens.scss';
+
+// Mixins para reutilização
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: none;
+  border-radius: var(--border-radius-md, 6px);
+  font-family: var(--font-family-primary);
+  font-weight: var(--font-weight-medium, 500);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  vertical-align: middle;
+  overflow: hidden;
+
+  // Transições suaves
+  transition:
+    background-color var(--duration-fast, 150ms) var(--easing-standard),
+    border-color var(--duration-fast, 150ms) var(--easing-standard),
+    color var(--duration-fast, 150ms) var(--easing-standard),
+    box-shadow var(--duration-fast, 150ms) var(--easing-standard),
+    transform var(--duration-fast, 150ms) var(--easing-standard);
+
+  // Estados de foco
+  &:focus {
+    outline: none;
+  }
+
+  &.button-keyboard-focused {
+    outline: 2px solid var(--color-primary, #2196f3);
+    outline-offset: 2px;
+  }
+
+  // Estados de hover e active
+  &:hover:not(:disabled):not(.button-disabled) {
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled):not(.button-disabled) {
+    transform: translateY(0);
+  }
+}
+
+@mixin button-size($height, $padding, $font-size) {
+  height: $height;
+  padding: 0 $padding;
+  font-size: $font-size;
+  line-height: 1;
+
+  .button-icon {
+    font-size: $font-size;
+  }
+}
+
+@mixin button-variant($bg-color, $text-color, $border-color: transparent, $hover-bg: null, $active-bg: null) {
+  background-color: $bg-color;
+  color: $text-color;
+  border: 1px solid $border-color;
+
+  @if $hover-bg {
+    &:hover:not(:disabled):not(.button-disabled) {
+      background-color: $hover-bg;
+    }
+  } @else {
+    &:hover:not(:disabled):not(.button-disabled) {
+      background-color: darken($bg-color, 8%);
+    }
+  }
+
+  @if $active-bg {
+    &:active:not(:disabled):not(.button-disabled) {
+      background-color: $active-bg;
+    }
+  } @else {
+    &:active:not(:disabled):not(.button-disabled) {
+      background-color: darken($bg-color, 12%);
+    }
+  }
+}
+
+// Componente base
+.app-button {
+  @include button-base;
+
+  // Conteúdo do botão
+  .button-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2, 8px);
+    position: relative;
+    z-index: 1;
+
+    &.loading {
+      .button-text {
+        opacity: 0;
+      }
+    }
+  }
+
+  .button-text {
+    transition: opacity var(--duration-fast, 150ms) var(--easing-standard);
+  }
+
+  // Ícones
+  .button-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    &.button-icon-left {
+      margin-right: var(--spacing-1, 4px);
+    }
+
+    &.button-icon-right {
+      margin-left: var(--spacing-1, 4px);
+    }
+  }
+
+  // Loading spinner
+  .button-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  // Ripple effect
+  .button-ripple {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+
+    .ripple {
+      position: absolute;
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple-animation 0.6s ease-out;
+    }
+  }
+
+  // Tamanhos
+  &.button-sm {
+    @include button-size(32px, 12px, var(--font-size-sm, 14px));
+  }
+
+  &.button-md {
+    @include button-size(40px, 16px, var(--font-size-base, 16px));
+  }
+
+  &.button-lg {
+    @include button-size(48px, 24px, var(--font-size-lg, 18px));
+  }
+
+  // Variantes
+  &.button-primary {
+    @include button-variant(
+      var(--color-primary, #2196f3),
+      var(--color-white, #ffffff)
+    );
+    box-shadow: var(--shadow-sm);
+
+    &:hover:not(:disabled):not(.button-disabled) {
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  &.button-secondary {
+    @include button-variant(
+      var(--color-secondary, #e91e63),
+      var(--color-white, #ffffff)
+    );
+    box-shadow: var(--shadow-sm);
+
+    &:hover:not(:disabled):not(.button-disabled) {
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  &.button-outline {
+    @include button-variant(
+      transparent,
+      var(--color-primary, #2196f3),
+      var(--color-primary, #2196f3)
+    );
+
+    &:hover:not(:disabled):not(.button-disabled) {
+      background-color: var(--color-primary, #2196f3);
+      color: var(--color-white, #ffffff);
+    }
+  }
+
+  &.button-ghost {
+    @include button-variant(
+      transparent,
+      var(--color-text-primary, #212121)
+    );
+
+    &:hover:not(:disabled):not(.button-disabled) {
+      background-color: var(--color-neutral-100, #f5f5f5);
+    }
+  }
+
+  &.button-danger {
+    @include button-variant(
+      var(--color-error, #f44336),
+      var(--color-white, #ffffff)
+    );
+    box-shadow: var(--shadow-sm);
+
+    &:hover:not(:disabled):not(.button-disabled) {
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  // Estados
+  &.button-disabled,
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: none !important;
+  }
+
+  &.button-loading {
+    cursor: wait;
+    pointer-events: none;
+  }
+
+  // Full width
+  &.button-full-width {
+    width: 100%;
+  }
+
+  // Estados especiais para acessibilidade
+  &:focus-visible {
+    outline: 2px solid var(--color-primary, #2196f3);
+    outline-offset: 2px;
+  }
+
+  // High contrast mode support
+  @media (prefers-contrast: high) {
+    border-width: 2px;
+
+    &.button-ghost,
+    &.button-outline {
+      border-width: 2px;
+    }
+  }
+
+  // Reduced motion support
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover:not(:disabled):not(.button-disabled) {
+      transform: none;
+    }
+
+    .button-ripple {
+      display: none;
+    }
+  }
+
+  // Dark theme support
+  @media (prefers-color-scheme: dark) {
+    &.button-ghost {
+      color: var(--color-text-primary-dark, #ffffff);
+
+      &:hover:not(:disabled):not(.button-disabled) {
+        background-color: var(--color-neutral-800, #424242);
+      }
+    }
+  }
+
+  // Responsive adjustments
+  @media (max-width: 768px) {
+    // Aumenta área de toque em dispositivos móveis
+    min-height: 44px;
+
+    &.button-sm {
+      min-height: 40px;
+    }
+
+    &.button-lg {
+      min-height: 48px;
+    }
+  }
+}
+
+// Animações
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ripple-animation {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+// Utility classes para casos especiais
+.button-group {
+  display: flex;
+  gap: var(--spacing-2, 8px);
+
+  &.button-group-vertical {
+    flex-direction: column;
+  }
+
+  &.button-group-attached {
+    gap: 0;
+
+    .app-button {
+      border-radius: 0;
+
+      &:first-child {
+        border-top-left-radius: var(--border-radius-md, 6px);
+        border-bottom-left-radius: var(--border-radius-md, 6px);
+      }
+
+      &:last-child {
+        border-top-right-radius: var(--border-radius-md, 6px);
+        border-bottom-right-radius: var(--border-radius-md, 6px);
+      }
+
+      &:not(:last-child) {
+        border-right: none;
+      }
+    }
+  }
+}
+
+// Print styles
+@media print {
+  .app-button {
+    background: transparent !important;
+    color: black !important;
+    border: 1px solid black !important;
+    box-shadow: none !important;
+  }
+}
